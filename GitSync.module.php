@@ -1408,6 +1408,11 @@ class GitSync extends Process {
             $repos[$id]['current_branch'] = $branch;
             $repos[$id]['last_synced'] = date('c');
             $repos[$id]['last_commit_sha'] = $branchInfo['sha'];
+            // Keep the cached remote pointer in lockstep with the synced commit so the
+            // module-overview "update available" badge clears immediately. Otherwise it
+            // stays stale until the next session re-runs the once-per-session auto-check.
+            $repos[$id]['latest_remote_sha'] = $branchInfo['sha'];
+            $repos[$id]['auto_sync_last_check'] = date('c');
             if ($source === 'webhook') $repos[$id]['webhook_active'] = true;
             $this->saveModuleRepos($repos);
 
@@ -1496,6 +1501,11 @@ class GitSync extends Process {
         $repos[$id]['current_branch'] = $branch;
         $repos[$id]['last_synced'] = date('c');
         $repos[$id]['last_commit_sha'] = $branchInfo['sha'];
+        // Keep the cached remote pointer in lockstep with the synced commit so the
+        // module-overview "update available" badge clears immediately. Otherwise it
+        // stays stale until the next session re-runs the once-per-session auto-check.
+        $repos[$id]['latest_remote_sha'] = $branchInfo['sha'];
+        $repos[$id]['auto_sync_last_check'] = date('c');
         if ($source === 'webhook') $repos[$id]['webhook_active'] = true;
         $this->saveModuleRepos($repos);
 
