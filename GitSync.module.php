@@ -225,10 +225,15 @@ class GitSync extends Process {
         $dirty = false;
 
         foreach ($repos as $id => $repo) {
+            // GitSync self is "only manual": never auto-synced (self-update mid-request
+            // is unsafe) and its auto_sync_mode dropdown is disabled. But we still poll
+            // upstream so the module overview can flag an available update for GitSync
+            // itself — a read-only check that only populates latest_remote_sha.
+            $isSelf = ($repo['module_class'] === 'GitSync');
+
             $mode = $repo['auto_sync_mode'] ?? 'off';
-            if ($mode === 'off') continue;
+            if (!$isSelf && $mode === 'off') continue;
             if (!empty($repo['webhook_active'])) continue;
-            if ($repo['module_class'] === 'GitSync') continue;
             if (empty($repo['current_branch'])) continue;
 
             try {
@@ -241,6 +246,9 @@ class GitSync extends Process {
                 $dirty = true;
 
                 if ($remoteSha === $localSha) continue;
+
+                // Self: drive the overview badge only — no auto-sync, no notify flash.
+                if ($isSelf) continue;
 
                 if ($mode === 'sync') {
                     try {

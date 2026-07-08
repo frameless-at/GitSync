@@ -161,6 +161,7 @@ GitSync/
 
 ### 0.2.3
 - **Fix:** The module-overview "update available" badge no longer persists after a manual sync. It compared two cached fields (`latest_remote_sha` vs `last_commit_sha`) while the branches view compares live against GitHub; `performSync` advanced only `last_commit_sha`, so the badge stayed orange until the next session re-ran the once-per-session auto-check. `performSync` now reconciles `latest_remote_sha` (and `auto_sync_last_check`) with the synced commit, clearing the badge in lockstep with the branches view.
+- **New:** The overview now shows the "update available" badge for GitSync itself. The once-per-session auto-check previously skipped GitSync entirely; it now polls GitSync's upstream (read-only) to populate the badge, while still never auto-syncing itself (self-update stays manual) and emitting no notify flash for self.
 
 ## License
 
