@@ -19,7 +19,7 @@ class GitSync extends Process {
         return [
             'title' => 'GitSync',
             'summary' => 'Synchronize installed ProcessWire modules with GitHub repository branches',
-            'version' => '0.2.4',
+            'version' => '0.2.5',
             'author' => 'frameless Media',
             'href' => 'https://github.com/frameless-at/gitsync',
             'requires' => 'ProcessWire>=3.0.0, PHP>=8.0.0',
@@ -1630,11 +1630,13 @@ class GitSync extends Process {
         try {
             $github->downloadZipball($owner, $repo, $branch, $zipFile);
 
-            // maxFiles => 0 disables PW's default 1000-file unzip cap (added in
-            // 3.0.253). GitSync syncs whole module repos the user explicitly
-            // registered, which can legitimately exceed 1000 files (e.g. a
-            // bundled icon set), so the cap would break otherwise-valid syncs.
-            $files = $this->wire('files')->unzip($zipFile, $tempDir, ['maxFiles' => 0]);
+            // Lift PW's default unzip file-count cap (1500, added in 3.0.253 via
+            // FileValidatorZip). Note: maxFiles => 0 does NOT mean unlimited — the
+            // core check is `$totalFiles > maxFiles`, so 0 rejects every archive;
+            // a large value is required. GitSync syncs whole module repos the user
+            // explicitly registered, which can legitimately exceed the cap (e.g. a
+            // bundled icon set).
+            $files = $this->wire('files')->unzip($zipFile, $tempDir, ['maxFiles' => PHP_INT_MAX]);
             if (empty($files)) {
                 throw new GitSyncException('Downloaded archive was empty or could not be extracted.');
             }

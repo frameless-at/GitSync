@@ -159,8 +159,8 @@ GitSync/
 
 ## Changelog
 
-### 0.2.4
-- **Fix:** Syncing repositories with more than 1000 files failed with `unzip: Too many files in ZIP` (ProcessWire ≥ 3.0.253 caps `$files->unzip()` at 1000 files by default). The zipball extraction now passes `maxFiles => 0` to lift the cap, since GitSync syncs whole module repos the user explicitly registered.
+### 0.2.5
+- **Fix:** Syncing repositories with more than ~1500 files failed with `unzip: Too many files in ZIP` (ProcessWire ≥ 3.0.253 caps `$files->unzip()` via FileValidatorZip, default 1500). The zipball extraction now passes `maxFiles => PHP_INT_MAX`. Note: `maxFiles => 0` does **not** disable the check (the core test is `totalFiles > maxFiles`, so 0 rejects everything) — a large value is required.
 
 ### 0.2.3
 - **Fix:** The module-overview "update available" badge no longer persists after a manual sync. It compared two cached fields (`latest_remote_sha` vs `last_commit_sha`) while the branches view compares live against GitHub; `performSync` advanced only `last_commit_sha`, so the badge stayed orange until the next session re-ran the once-per-session auto-check. `performSync` now reconciles `latest_remote_sha` (and `auto_sync_last_check`) with the synced commit, clearing the badge in lockstep with the branches view.
